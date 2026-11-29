@@ -3,7 +3,7 @@ import pytest
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise14 import is_safe_time, needs_moisture, should_trigger_pump
+from exercise8 import is_safe_time, needs_moisture, should_trigger_pump
 
 def test_is_safe_time_normal():
     assert is_safe_time(8, 25) == True

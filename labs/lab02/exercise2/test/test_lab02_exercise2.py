@@ -2,7 +2,7 @@ import pytest
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise8 import calculate_bounce_height, is_ball_stopped, calculate_bounce_count, calculate_total_distance
+from exercise2 import calculate_bounce_height, is_ball_stopped, calculate_bounce_count, calculate_total_distance
 
 # Tests for calculate_bounce_height
 def test_bounce_height_from_100():

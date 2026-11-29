@@ -3,7 +3,7 @@ import pytest
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise10 import calculate_base_usage, apply_mode_bonus, has_enough_battery
+from exercise4 import calculate_base_usage, apply_mode_bonus, has_enough_battery
 
 def test_calculate_base_usage():
     assert calculate_base_usage(10) == 1.5

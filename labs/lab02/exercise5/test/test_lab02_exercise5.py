@@ -3,7 +3,7 @@ import pytest
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise11 import is_valid_multiple, is_balance_sufficient, process_withdrawal
+from exercise5 import is_valid_multiple, is_balance_sufficient, process_withdrawal
 
 def test_is_valid_multiple():
     assert is_valid_multiple(10) == True

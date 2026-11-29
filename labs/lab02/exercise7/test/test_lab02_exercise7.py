@@ -3,7 +3,7 @@ import pytest
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise13 import get_rate_per_kg, get_express_charge, calculate_shipping_quote
+from exercise7 import get_rate_per_kg, get_express_charge, calculate_shipping_quote
 
 def test_get_rate_per_kg():
     assert get_rate_per_kg("Domestic") == 5.0

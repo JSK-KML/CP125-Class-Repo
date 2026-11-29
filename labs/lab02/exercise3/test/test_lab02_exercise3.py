@@ -2,7 +2,7 @@ import pytest
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise9 import calculate_xp_required, can_level_up, calculate_final_level, calculate_remaining_xp
+from exercise3 import calculate_xp_required, can_level_up, calculate_final_level, calculate_remaining_xp
 
 # Tests for calculate_xp_required
 def test_xp_required_level_1():

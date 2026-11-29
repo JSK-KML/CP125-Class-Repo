@@ -10,16 +10,9 @@ when VS Code runs every test from the root.
 import pytest
 
 
-# Exercises that are not in the lab page yet. Remove a line to bring one back.
+# Labs or exercises that are not on the lab pages yet. Remove a line to bring one back.
 collect_ignore = [
-    "labs/lab01/exercise7",
-    "labs/lab01/exercise8",
-    "labs/lab01/exercise9",
-    "labs/lab01/exercise10",
-    "labs/lab01/exercise11",
-    "labs/lab01/exercise12",
-    "labs/lab01/exercise13",
-    "labs/lab01/exercise14",
+    "labs/lab02",
 ]
 
 

@@ -2,7 +2,7 @@ import pytest
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise7 import check_collision
+from exercise1 import check_collision
 
 def test_no_collision_far_apart():
     # Rectangles far apart

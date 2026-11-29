@@ -3,7 +3,7 @@ import pytest
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise12 import is_critical_hit, calculate_raw_damage, calculate_final_health
+from exercise6 import is_critical_hit, calculate_raw_damage, calculate_final_health
 
 def test_is_critical_hit():
     assert is_critical_hit(71) == True
