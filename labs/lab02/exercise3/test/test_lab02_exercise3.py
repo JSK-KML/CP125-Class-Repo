@@ -2,100 +2,44 @@ import pytest
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise3 import calculate_xp_required, can_level_up, calculate_final_level, calculate_remaining_xp
+from exercise3 import check_collision
 
-# Tests for calculate_xp_required
-def test_xp_required_level_1():
-    # Level 1 -> 2 requires 100 XP
-    assert calculate_xp_required(1) == 100
+def test_no_collision_far_apart():
+    # Rectangles far apart
+    assert check_collision(0, 0, 10, 10, 50, 50, 10, 10) == False
 
-def test_xp_required_level_2():
-    # Level 2 -> 3 requires 200 XP
-    assert calculate_xp_required(2) == 200
+def test_collision_overlap():
+    # Rectangles overlapping
+    assert check_collision(0, 0, 20, 20, 10, 10, 20, 20) == True
 
-def test_xp_required_level_3():
-    # Level 3 -> 4 requires 300 XP
-    assert calculate_xp_required(3) == 300
+def test_collision_same_position():
+    # Rectangles at same position
+    assert check_collision(0, 0, 10, 10, 0, 0, 10, 10) == True
 
-def test_xp_required_level_10():
-    # Level 10 -> 11 requires 1000 XP
-    assert calculate_xp_required(10) == 1000
+def test_no_collision_touching_edges():
+    # Rectangles touching but not overlapping
+    assert check_collision(0, 0, 10, 10, 10, 0, 10, 10) == False
 
-# Tests for can_level_up
-def test_can_level_up_exact():
-    assert can_level_up(100, 100) == True
+def test_collision_one_inside_other():
+    # Small rectangle inside large one
+    assert check_collision(0, 0, 100, 100, 25, 25, 10, 10) == True
 
-def test_can_level_up_enough():
-    assert can_level_up(150, 100) == True
+def test_no_collision_above():
+    # Rect 1 above Rect 2
+    assert check_collision(0, 0, 10, 10, 0, 20, 10, 10) == False
 
-def test_cannot_level_up_insufficient():
-    assert can_level_up(99, 100) == False
+def test_no_collision_below():
+    # Rect 1 below Rect 2
+    assert check_collision(0, 20, 10, 10, 0, 0, 10, 10) == False
 
-def test_cannot_level_up_zero():
-    assert can_level_up(0, 100) == False
+def test_no_collision_left():
+    # Rect 1 to the left of Rect 2
+    assert check_collision(0, 0, 10, 10, 20, 0, 10, 10) == False
 
-# Tests for calculate_final_level
-def test_final_level_from_100_xp():
-    # 100 XP -> Level 2, 0 remaining
-    assert calculate_final_level(100) == 2
+def test_no_collision_right():
+    # Rect 1 to the right of Rect 2
+    assert check_collision(20, 0, 10, 10, 0, 0, 10, 10) == False
 
-def test_final_level_from_300_xp():
-    # 300 XP -> Level 3 (100 + 200), 0 remaining
-    assert calculate_final_level(300) == 3
-
-def test_final_level_from_600_xp():
-    # 600 XP -> Level 4 (100 + 200 + 300), 0 remaining
-    assert calculate_final_level(600) == 4
-
-def test_final_level_with_leftover():
-    # 650 XP -> Level 4, 50 remaining
-    assert calculate_final_level(650) == 4
-
-def test_final_level_not_enough_for_level_2():
-    # 50 XP -> Level 1, 50 remaining
-    assert calculate_final_level(50) == 1
-
-def test_final_level_zero_xp():
-    # 0 XP -> Level 1, 0 remaining
-    assert calculate_final_level(0) == 1
-
-def test_final_level_large_xp():
-    # 5500 XP -> 100+200+300+400+500+600+700+800+900+1000 = 5500 -> Level 11, 0 remaining
-    assert calculate_final_level(5500) == 11
-
-def test_final_level_large_xp_with_remainder():
-    # 5600 XP -> Level 11, 100 remaining
-    assert calculate_final_level(5600) == 11
-
-# Tests for calculate_remaining_xp
-def test_remaining_xp_from_100():
-    # 100 XP -> Level 2, 0 remaining
-    assert calculate_remaining_xp(100) == 0
-
-def test_remaining_xp_from_300():
-    # 300 XP -> Level 3, 0 remaining
-    assert calculate_remaining_xp(300) == 0
-
-def test_remaining_xp_from_600():
-    # 600 XP -> Level 4, 0 remaining
-    assert calculate_remaining_xp(600) == 0
-
-def test_remaining_xp_with_leftover():
-    # 650 XP -> Level 4, 50 remaining
-    assert calculate_remaining_xp(650) == 50
-
-def test_remaining_xp_not_enough_for_level_2():
-    # 50 XP -> Level 1, 50 remaining
-    assert calculate_remaining_xp(50) == 50
-
-def test_remaining_xp_zero():
-    # 0 XP -> Level 1, 0 remaining
-    assert calculate_remaining_xp(0) == 0
-
-def test_remaining_xp_large():
-    # 5500 XP -> Level 11, 0 remaining
-    assert calculate_remaining_xp(5500) == 0
-
-def test_remaining_xp_large_with_remainder():
-    # 5600 XP -> Level 11, 100 remaining
-    assert calculate_remaining_xp(5600) == 100
+def test_collision_corner_overlap():
+    # Just corners overlapping
+    assert check_collision(0, 0, 15, 15, 10, 10, 15, 15) == True

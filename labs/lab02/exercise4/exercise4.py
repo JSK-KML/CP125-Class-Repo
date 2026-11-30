@@ -1,22 +1,30 @@
-
-def calculate_base_usage(distance):
+def calculate_bounce_height(current_height):
     """
-    Calculates the base battery usage.
-    1.5% battery per 10 meters.
+    Calculate the next bounce height (80% of current).
     """
-    # TODO: Implement this function
+    # TODO: Implement this
     pass
 
-def apply_mode_bonus(usage, is_sport_mode):
+
+def is_ball_stopped(height):
     """
-    Increases battery consumption by 50% if in Sport Mode.
+    Check if the ball has stopped (height < 1).
     """
-    # TODO: Implement this function
+    # TODO: Implement this
     pass
 
-def has_enough_battery(distance, current_battery, is_sport_mode):
+
+def calculate_bounce_count(initial_height):
     """
-    Calculates if there is enough battery for a round trip (distance * 2).
+    Count how many times the ball bounces.
     """
-    # TODO: Implement this function
+    # TODO: Implement this
+    pass
+
+
+def calculate_total_distance(initial_height):
+    """
+    Calculate total distance traveled.
+    """
+    # TODO: Implement this
     pass

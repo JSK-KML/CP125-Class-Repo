@@ -1,84 +1,142 @@
-import pytest
-import sys
+import contextlib
+import importlib.util
+import io
 import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise2 import calculate_bounce_height, is_ball_stopped, calculate_bounce_count, calculate_total_distance
+import re
+import subprocess
+import sys
+import threading
 
-# Tests for calculate_bounce_height
-def test_bounce_height_from_100():
-    # 100 * 0.8 = 80
-    assert calculate_bounce_height(100) == 80
+import pytest
 
-def test_bounce_height_from_80():
-    # 80 * 0.8 = 64
-    assert calculate_bounce_height(80) == 64
+EXERCISE = "exercise2"
+TIME_LIMIT = 10  # seconds, so a loop that never ends cannot freeze the tests
 
-def test_bounce_height_from_10():
-    # 10 * 0.8 = 8
-    assert calculate_bounce_height(10) == 8
+FUNCTIONS = {
+    'calculate_discount': (['subtotal'], [((0,), 0), ((49.99,), 0), ((50,), 2.5), ((99.99,), 4.9995), ((100,), 10), ((150,), 15), ((199.99,), 19.999), ((200,), 30), ((226.8,), 34.02), ((500,), 75)]),
+    'calculate_delivery_fee': (['amount', 'distance_km'], [((80, 10), 0), ((120, 1), 0), ((94.5, 3), 0), ((79.99, 3), 5), ((47.5, 5), 5), ((0, 0), 5), ((47.5, 8), 9.5), ((30, 6), 6.5), ((60, 5.5), 5.75), ((79, 20), 27.5)]),
+}
 
-def test_bounce_height_small():
-    # 1.25 * 0.8 = 1.0
-    assert calculate_bounce_height(1.25) == 1.0
+EXPECTED_OUTPUT = ['Order 1: RM57.00', 'Order 2: RM94.50', 'Order 3: RM192.78']
 
-# Tests for is_ball_stopped
-def test_ball_stopped_at_zero():
-    assert is_ball_stopped(0) == True
+PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), EXERCISE + ".py")
+_state = {}
 
-def test_ball_stopped_below_one():
-    assert is_ball_stopped(0.5) == True
 
-def test_ball_not_stopped_at_one():
-    assert is_ball_stopped(1) == False
+def run_with_time_limit(task, what):
+    result = {}
 
-def test_ball_not_stopped_above_one():
-    assert is_ball_stopped(5) == False
+    def target():
+        try:
+            result["value"] = task()
+        except BaseException as error:
+            result["error"] = error
 
-# Tests for calculate_bounce_count
-def test_bounce_count_from_100():
-    # Start at 100, bounces: 80, 64, 51.2, 40.96, 32.77, 26.21, 20.97, 16.78, 13.42, 10.74, 8.59, 6.87, 5.50, 4.40, 3.52, 2.81, 2.25, 1.80, 1.44, 1.15, 0.92
-    # Total bounces = 21 (until height < 1)
-    assert calculate_bounce_count(100) == 21
+    thread = threading.Thread(target=target, daemon=True)
+    thread.start()
+    thread.join(TIME_LIMIT)
+    if thread.is_alive():
+        message = f"{what} took too long (over {TIME_LIMIT} seconds) - check for a loop that never ends"
+        _state["fail"] = message
+        pytest.fail(message)
+    if "error" in result:
+        raise result["error"]
+    return result.get("value")
 
-def test_bounce_count_from_50():
-    assert calculate_bounce_count(50) == 18
 
-def test_bounce_count_from_10():
-    # 10 -> 8 -> 6.4 -> 5.12 -> 4.1 -> 3.28 -> 2.62 -> 2.1 -> 1.68 -> 1.34 -> 1.07 -> 0.86
-    assert calculate_bounce_count(10) == 11
+def uses_input(error):
+    return isinstance(error, OSError) and "reading from stdin" in str(error)
 
-def test_bounce_count_from_1():
-    # Start at 1, first bounce is 0.8 which is < 1, so 1 bounce occurs
-    assert calculate_bounce_count(1) == 1
 
-def test_bounce_count_from_0():
-    # Start at 0, no bounces
-    assert calculate_bounce_count(0) == 0
+def load_module():
+    if "fail" in _state:
+        pytest.fail(_state["fail"])
+    if "module" in _state:
+        return _state["module"]
 
-# Tests for calculate_total_distance
-def test_total_distance_from_100():
-    # Verify total distance is calculated correctly
-    distance = calculate_total_distance(100)
-    # Distance should be around 900 (100 + 80*2 + 64*2 + ...)
-    assert distance > 800
-    assert distance < 1000
+    def stop(message):
+        _state["fail"] = message
+        pytest.fail(message)
 
-def test_total_distance_from_50():
-    distance = calculate_total_distance(50)
-    assert distance > 400
-    assert distance < 500
+    if not os.path.isfile(PATH):
+        stop(f"{EXERCISE}.py was not found in the {EXERCISE} folder")
+    spec = importlib.util.spec_from_file_location("lab02_" + EXERCISE, PATH)
+    module = importlib.util.module_from_spec(spec)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            run_with_time_limit(lambda: spec.loader.exec_module(module), EXERCISE + ".py")
+    except Exception as error:
+        if uses_input(error):
+            stop(f"{EXERCISE}.py uses input() - remove it")
+        stop(f"{EXERCISE}.py did not run: {type(error).__name__}: {error}")
+    _state["module"] = module
+    return module
 
-def test_total_distance_from_10():
-    distance = calculate_total_distance(10)
-    assert distance > 80
-    assert distance < 100
 
-def test_total_distance_from_1():
-    # Start at 1, drops 1, bounces to 0.8 (< 1, stops)
-    # Total distance = 1 (initial drop) + 0.8 (up) = 1.8
-    distance = calculate_total_distance(1)
-    assert distance > 1.5
-    assert distance < 2.0
+def load_function(name):
+    function = getattr(load_module(), name, None)
+    if not callable(function):
+        pytest.fail(f"no function called {name} in {EXERCISE}.py - check the name in your def line")
+    return function
 
-def test_total_distance_from_0():
-    assert calculate_total_distance(0) == 0
+
+def same(actual, expected):
+    if isinstance(expected, (int, float)) and not isinstance(expected, bool):
+        return isinstance(actual, (int, float)) and not isinstance(actual, bool) and abs(actual - expected) < 0.01
+    return actual == expected
+
+
+CASES = [
+    (name, args, expected)
+    for name, (parameters, cases) in FUNCTIONS.items()
+    for args, expected in cases
+]
+
+
+@pytest.mark.parametrize("name,args,expected", CASES)
+def test_function(name, args, expected):
+    function = load_function(name)
+    parameters = FUNCTIONS[name][0]
+    context = f"{name}: input " + ", ".join(f"{p}={v!r}" for p, v in zip(parameters, args))
+    printed = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(printed):
+            actual = run_with_time_limit(lambda: function(*args), f"{context} -> the function")
+    except TypeError as error:
+        if name + "()" in str(error):
+            pytest.fail(f"{context} -> the function could not be called: {error}")
+        pytest.fail(f"{context} -> the function crashed: TypeError: {error}")
+    except Exception as error:
+        if uses_input(error):
+            pytest.fail(f"{name} uses input() - remove it, the values come from the parameters")
+        pytest.fail(f"{context} -> the function crashed: {type(error).__name__}: {error}")
+    if printed.getvalue().strip():
+        pytest.fail(f"{name} prints something - it should give its answer back with return, not print it")
+    hint = " (did you forget to return the result?)" if actual is None else ""
+    assert same(actual, expected), f"{context} -> expected {expected!r} but got {actual!r}{hint}"
+
+
+NUMBER = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def same_line(actual, expected):
+    if NUMBER.sub("#", actual) != NUMBER.sub("#", expected):
+        return False
+    return all(abs(float(a) - float(e)) < 0.01 for a, e in zip(NUMBER.findall(actual), NUMBER.findall(expected)))
+
+
+def test_output_unchanged():
+    load_module()
+    try:
+        done = subprocess.run([sys.executable, PATH], capture_output=True, text=True,
+                              stdin=subprocess.DEVNULL, timeout=TIME_LIMIT)
+    except subprocess.TimeoutExpired:
+        pytest.fail(f"{EXERCISE}.py took too long (over {TIME_LIMIT} seconds) - check for a loop that never ends")
+    if done.returncode != 0:
+        error = done.stderr.strip().splitlines()[-1] if done.stderr.strip() else "the program crashed"
+        pytest.fail(f"{EXERCISE}.py did not run: {error}")
+    lines = [line.rstrip() for line in done.stdout.strip().splitlines()]
+    if len(lines) != len(EXPECTED_OUTPUT):
+        pytest.fail(f"the program should print {len(EXPECTED_OUTPUT)} lines but printed {len(lines)}")
+    for number, (actual, expected) in enumerate(zip(lines, EXPECTED_OUTPUT), 1):
+        assert same_line(actual, expected), f"output line {number} changed: expected {expected!r} but got {actual!r}"

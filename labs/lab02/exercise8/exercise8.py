@@ -1,22 +1,24 @@
 
-def is_safe_time(hour, temperature):
+def is_critical_hit(luck):
     """
-    Returns False if 10 <= hour <= 16 (10 AM to 4 PM),
-    UNLESS temperature > 40.
-    """
-    # TODO: Implement this function
-    pass
-
-def needs_moisture(moisture_level):
-    """
-    Returns True if moisture < 30.
+    Returns True if luck is above 70.
     """
     # TODO: Implement this function
     pass
 
-def should_trigger_pump(moisture, hour, temp):
+def calculate_raw_damage(base_attack, is_crit):
     """
-    Returns True if it needs moisture AND is a safe time.
+    Doubles the base attack if it's a critical hit.
+    """
+    # TODO: Implement this function
+    pass
+
+def calculate_final_health(current_health, raw_damage, defense):
+    """
+    Calculates final health after damage.
+    Actual damage = raw_damage - defense.
+    Damage cannot be negative.
+    Final health cannot go below 0.
     """
     # TODO: Implement this function
     pass

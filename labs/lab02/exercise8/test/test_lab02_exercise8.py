@@ -3,29 +3,36 @@ import pytest
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from exercise8 import is_safe_time, needs_moisture, should_trigger_pump
+from exercise8 import is_critical_hit, calculate_raw_damage, calculate_final_health
 
-def test_is_safe_time_normal():
-    assert is_safe_time(8, 25) == True
-    assert is_safe_time(10, 25) == False
-    assert is_safe_time(12, 25) == False
-    assert is_safe_time(16, 25) == False
-    assert is_safe_time(17, 25) == True
+def test_is_critical_hit():
+    assert is_critical_hit(71) == True
+    assert is_critical_hit(70) == False
+    assert is_critical_hit(50) == False
 
-def test_is_safe_time_hot():
-    assert is_safe_time(12, 45) == True # Override!
+def test_calculate_raw_damage():
+    assert calculate_raw_damage(10, False) == 10
+    assert calculate_raw_damage(10, True) == 20
 
-def test_needs_moisture():
-    assert needs_moisture(29) == True
-    assert needs_moisture(30) == False
-    assert needs_moisture(50) == False
+def test_calculate_final_health_positive():
+    # 100 - (50 - 20) = 70
+    assert calculate_final_health(100, 50, 20) == 70
 
-def test_should_trigger_pump():
-    # Needs + Safe
-    assert should_trigger_pump(20, 8, 25) == True
-    # Needs + Not Safe
-    assert should_trigger_pump(20, 12, 25) == False
-    # Needs + Hot Override
-    assert should_trigger_pump(20, 12, 45) == True
-    # Doesn't need
-    assert should_trigger_pump(40, 8, 25) == False
+def test_calculate_final_health_no_damage():
+    # 100 - (10 - 20) -> 100 - 0 = 100
+    assert calculate_final_health(100, 10, 20) == 100
+
+def test_calculate_final_health_zero():
+    # 10 - (50 - 20) = 10 - 30 -> 0
+    assert calculate_final_health(10, 50, 20) == 0
+
+def test_combined_crit_hit():
+    health = 100
+    base = 50
+    luck = 80 # Crit!
+    defense = 10
+    
+    crit = is_critical_hit(luck) # True
+    raw = calculate_raw_damage(base, crit) # 100
+    final = calculate_final_health(health, raw, defense) # 100 - (100-10) = 10
+    assert final == 10
