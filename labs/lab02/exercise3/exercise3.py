@@ -1,23 +1,21 @@
-def check_collision(x1, y1, w1, h1, x2, y2, w2, h2):
+
+def get_rate_per_kg(destination):
     """
-    Checks if two rectangles are colliding (overlapping).
-    
-    Parameters:
-    x1, y1: Top-left coordinate of Rectangle 1
-    w1, h1: Width and Height of Rectangle 1
-    x2, y2: Top-left coordinate of Rectangle 2
-    w2, h2: Width and Height of Rectangle 2
-    
-    Returns:
-    True if rectangles overlap, False otherwise
-    
-    Hint: It's easier to check when they DON'T overlap:
-    - Rect 1 is completely to the left of Rect 2
-    - Rect 1 is completely to the right of Rect 2
-    - Rect 1 is completely above Rect 2
-    - Rect 1 is completely below Rect 2
-    
-    If none of these are true, they must be overlapping!
+    Returns 5.0 for Domestic, 15.0 for International.
     """
-    # TODO: Implement collision detection logic
+    # TODO: Implement this function
+    pass
+
+def get_express_charge(is_express):
+    """
+    Returns 10.0 if is_express is True, otherwise 0.0.
+    """
+    # TODO: Implement this function
+    pass
+
+def calculate_shipping_quote(weight, destination, is_express):
+    """
+    Calculates final quote: (weight * rate) + express_charge
+    """
+    # TODO: Implement this function
     pass

@@ -1,30 +1,24 @@
-def calculate_xp_required(current_level):
+
+def is_valid_multiple(amount):
     """
-    Calculate XP needed for next level (level * 100).
+    Checks if the amount is a multiple of RM10.
     """
-    # TODO: Implement this
+    # TODO: Implement this function
     pass
 
-
-def can_level_up(current_xp, required_xp):
+def is_balance_sufficient(amount, balance):
     """
-    Check if player has enough XP to level up.
+    Checks if the balance is enough for the withdrawal.
     """
-    # TODO: Implement this
+    # TODO: Implement this function
     pass
 
-
-def calculate_final_level(total_xp):
+def process_withdrawal(amount, balance):
     """
-    Calculate the final level reached.
+    Processes the withdrawal.
+    Returns the new balance if successful.
+    Returns "Invalid Amount" if not a multiple of 10.
+    Returns "Insufficient Funds" if balance is too low.
     """
-    # TODO: Implement this
-    pass
-
-
-def calculate_remaining_xp(total_xp):
-    """
-    Calculate XP leftover after leveling.
-    """
-    # TODO: Implement this
+    # TODO: Implement this function
     pass
