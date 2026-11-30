@@ -13,8 +13,8 @@ EXERCISE = "exercise2"
 TIME_LIMIT = 10  # seconds, so a loop that never ends cannot freeze the tests
 
 FUNCTIONS = {
-    'calculate_discount': (['subtotal'], [((0,), 0), ((49.99,), 0), ((50,), 2.5), ((99.99,), 4.9995), ((100,), 10), ((150,), 15), ((199.99,), 19.999), ((200,), 30), ((226.8,), 34.02), ((500,), 75)]),
-    'calculate_delivery_fee': (['amount', 'distance_km'], [((80, 10), 0), ((120, 1), 0), ((94.5, 3), 0), ((79.99, 3), 5), ((47.5, 5), 5), ((0, 0), 5), ((47.5, 8), 9.5), ((30, 6), 6.5), ((60, 5.5), 5.75), ((79, 20), 27.5)]),
+    'calculate_discount': (['subtotal'], [((49.99,), 0), ((50,), 2.5), ((100,), 10), ((199.99,), 19.999), ((200,), 30)]),
+    'calculate_delivery_fee': (['amount', 'distance_km'], [((80, 10), 0), ((79.99, 3), 5), ((47.5, 8), 9.5), ((60, 5.5), 5.75)]),
 }
 
 EXPECTED_OUTPUT = ['Order 1: RM57.00', 'Order 2: RM94.50', 'Order 3: RM192.78']

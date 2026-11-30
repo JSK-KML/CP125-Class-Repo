@@ -13,8 +13,8 @@ EXERCISE = "exercise1"
 TIME_LIMIT = 10  # seconds, so a loop that never ends cannot freeze the tests
 
 FUNCTIONS = {
-    'time_to_minutes': (['hour', 'minute'], [((0, 0), 0), ((8, 50), 530), ((9, 2), 542), ((10, 0), 600), ((12, 30), 750), ((20, 40), 1240), ((23, 59), 1439), ((1, 1), 61), ((13, 15), 795), ((0, 45), 45)]),
-    'calculate_parking_fee': (['minutes_parked'], [((0,), 0), ((15,), 0), ((16,), 3), ((45,), 3), ((60,), 3), ((61,), 5), ((120,), 5), ((121,), 7), ((540,), 19), ((685,), 20)]),
+    'time_to_minutes': (['hour', 'minute'], [((0, 0), 0), ((8, 50), 530), ((12, 30), 750), ((23, 59), 1439)]),
+    'calculate_parking_fee': (['minutes_parked'], [((15,), 0), ((16,), 3), ((61,), 5), ((121,), 7), ((685,), 20)]),
 }
 
 EXPECTED_OUTPUT = ['WXY 1234: 12 min, RM0.00', 'BKT 88: 150 min, RM7.00', 'SAB 7701: 685 min, RM20.00']

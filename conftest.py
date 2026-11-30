@@ -11,9 +11,7 @@ import pytest
 
 
 # Labs or exercises that are not on the lab pages yet. Remove a line to bring one back.
-collect_ignore = [
-    "labs/lab02",
-]
+collect_ignore = []
 
 
 def pytest_configure(config):
